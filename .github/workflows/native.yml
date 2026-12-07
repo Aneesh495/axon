@@ -1,0 +1,31 @@
+name: Axon native build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and run native smoke test
+        run: |
+          make -j2 build
+          bin/axon native version | grep -F 'Axon Native Runtime 1.0.0'
+      - name: Verify header changes trigger recompilation
+        shell: bash
+        run: |
+          touch runtime/include/value.hpp
+          plan="$(make -n build)"
+          grep -F 'src/lexer.cpp' <<< "$plan"
+          make -j2 build
+      - name: Run Python verification harness
+        run: make test
