@@ -31,3 +31,19 @@ jobs:
         run: make test
       - name: Run Python SDK smoke tests
         run: PYTHONPATH=sdk/python python3 sdk/python/tests/test_sdk.py
+  typescript-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: sdk/ts/package-lock.json
+      - name: Install locked SDK build dependencies
+        run: npm ci --prefix sdk/ts
+      - name: Build and import the packed SDK
+        run: bash scripts/verify-ts-sdk.sh
