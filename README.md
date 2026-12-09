@@ -374,23 +374,18 @@ Axon includes a unified CLI driver via `./bin/axon`:
 
 ### Python SDK (`sdk/python/`)
 
-Fully typed, asynchronous client for ReBAC authorization and federated graph queries:
+The Python SDK uses the standard library and exposes synchronous methods. From the
+repository root, set `PYTHONPATH=sdk/python` when running a local script.
 
 ```python
-import asyncio
 from axon import AxonClient
 
-async def main():
-    async with AxonClient("http://localhost:8080") as client:
-        # Check permissions
-        can_view = await client.check("document", "doc-42", "viewer", "user:alice")
-        print(f"Alice can view: {can_view}")
-
-        # Execute graph query
-        result = await client.query("{ viewer { id name } }")
-        print("Query result:", result)
-
-asyncio.run(main())
+client = AxonClient("http://localhost:9080")
+result = client.query("{ viewer { id name } }")
+if result.errors:
+    print("Graph query errors:", result.errors)
+else:
+    print("Query result:", result.data)
 ```
 
 ### TypeScript SDK (`sdk/ts/`)
