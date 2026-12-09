@@ -29,3 +29,5 @@ jobs:
           make -j2 build
       - name: Run Python verification harness
         run: make test
+      - name: Run Python SDK smoke tests
+        run: PYTHONPATH=sdk/python python3 sdk/python/tests/test_sdk.py
