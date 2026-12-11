@@ -20,7 +20,7 @@ lint:
 	@echo "Enforcing zero em-dash policy across all files..."
 	$(PYTHON) scripts/check_no_em_dash.py
 
-bench:
+bench: build
 	@echo "Running Axon benchmarks..."
 	$(PYTHON) harness/bench.py 50000
 	@bin/axon native bench
