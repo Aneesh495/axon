@@ -2,7 +2,9 @@
 Tests for Axon Python SDK client interfaces.
 """
 
+import io
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from axon import AxonClient, Subject
 
@@ -30,8 +32,38 @@ def test_readme_graph_query():
     assert result.data == {"viewer": {"id": "demo"}}
 
 
+def test_query_does_not_hide_transport_failure():
+    client = AxonClient()
+    with patch("axon.client.urllib.request.urlopen", side_effect=URLError("test server unavailable")):
+        result = client.query("{ viewer { id } }")
+    assert result.data is None
+    assert result.errors and "test server unavailable" in result.errors[0]
+
+
+def test_query_does_not_hide_non_graphql_http_failure():
+    client = AxonClient()
+    failure = HTTPError(client.endpoint_url, 502, "Bad Gateway", None, io.BytesIO(b"gateway"))
+    with patch("axon.client.urllib.request.urlopen", side_effect=failure):
+        result = client.query("{ viewer { id } }")
+    assert result.data is None
+    assert result.errors and "502" in result.errors[0]
+
+
+def test_query_preserves_graphql_partial_data_and_errors():
+    client = AxonClient()
+    errors = [{"message": "Name is unavailable", "path": ["viewer", "name"]}]
+    payload = {"data": {"viewer": {"id": "demo", "name": None}}, "errors": errors}
+    with patch.object(client, "_post", return_value=payload):
+        result = client.query("{ viewer { id name } }")
+    assert result.data == payload["data"]
+    assert result.errors == errors
+
+
 if __name__ == "__main__":
     test_subject_formatting()
     test_client_initialization()
     test_readme_graph_query()
+    test_query_does_not_hide_transport_failure()
+    test_query_does_not_hide_non_graphql_http_failure()
+    test_query_preserves_graphql_partial_data_and_errors()
     print("Python SDK tests passed.")
