@@ -38,10 +38,11 @@ class AxonClient:
             "variables": variables or {}
         }
         resp = self._post("/graphql", payload)
-        return ExecutionResponse(
-            data=resp.get("data"),
-            errors=resp.get("errors")
-        )
+        errors = resp.get("errors")
+        if errors is None and resp.get("error") is not None:
+            # HTTP and connection failures use the SDK's non-GraphQL error shape.
+            errors = [str(resp["error"])]
+        return ExecutionResponse(data=resp.get("data"), errors=errors)
 
     def _post(self, path: str, data: Dict[str, Any]) -> Dict[str, Any]:
         url = f"{self.endpoint_url}{path}"
