@@ -55,12 +55,15 @@ class AxonClient:
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 raw = resp.read().decode("utf-8")
-                return json.loads(raw)
+                parsed = json.loads(raw)
+                if not isinstance(parsed, dict):
+                    return {"error": "Expected a JSON object from Axon"}
+                return parsed
         except urllib.error.HTTPError as e:
-            raw_err = e.read().decode("utf-8")
             try:
-                return json.loads(raw_err)
-            except Exception:
+                parsed = json.loads(e.read().decode("utf-8"))
+            except (OSError, ValueError):
                 return {"error": str(e)}
+            return parsed if isinstance(parsed, dict) else {"error": str(e)}
         except Exception as e:
             return {"error": str(e)}
