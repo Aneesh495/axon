@@ -59,6 +59,25 @@ def test_query_preserves_graphql_partial_data_and_errors():
     assert result.errors == errors
 
 
+def test_query_reports_non_object_json_responses():
+    client = AxonClient()
+    for body in (b"null", b"[]", b'"upstream response"', b"42"):
+        with patch("axon.client.urllib.request.urlopen", return_value=io.BytesIO(body)):
+            result = client.query("{ viewer { id } }")
+        assert result.data is None
+        assert result.errors == ["Expected a JSON object from Axon"]
+
+
+def test_query_reports_non_object_http_error_body():
+    client = AxonClient()
+    for body in (b"[]", b"\xff"):
+        failure = HTTPError(client.endpoint_url, 502, "Bad Gateway", None, io.BytesIO(body))
+        with patch("axon.client.urllib.request.urlopen", side_effect=failure):
+            result = client.query("{ viewer { id } }")
+        assert result.data is None
+        assert result.errors and "502" in result.errors[0]
+
+
 if __name__ == "__main__":
     test_subject_formatting()
     test_client_initialization()
@@ -66,4 +85,6 @@ if __name__ == "__main__":
     test_query_does_not_hide_transport_failure()
     test_query_does_not_hide_non_graphql_http_failure()
     test_query_preserves_graphql_partial_data_and_errors()
+    test_query_reports_non_object_json_responses()
+    test_query_reports_non_object_http_error_body()
     print("Python SDK tests passed.")
