@@ -60,6 +60,10 @@ export class AxonClient {
       throw new Error(`Axon HTTP error ${resp.status}: ${errText}`);
     }
 
-    return (await resp.json()) as T;
+    const result: unknown = await resp.json();
+    if (result === null || typeof result !== "object" || Array.isArray(result)) {
+      throw new Error("Expected a JSON object from Axon");
+    }
+    return result as T;
   }
 }

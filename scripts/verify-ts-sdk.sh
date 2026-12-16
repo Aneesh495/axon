@@ -24,9 +24,18 @@ globalThis.fetch = async (url, request) => {
   return new Response(JSON.stringify({ data: { viewer: { id: 'demo' } } }));
 };
 
-new AxonClient().query('{ viewer { id } }').then(
-  (result) => assert.deepEqual(result, { data: { viewer: { id: 'demo' } } })
-).catch((error) => {
+async function verify() {
+  const client = new AxonClient();
+  assert.deepEqual(await client.query('{ viewer { id } }'), {
+    data: { viewer: { id: 'demo' } }
+  });
+  for (const invalid of [null, [], 'upstream response', 42]) {
+    globalThis.fetch = async () => new Response(JSON.stringify(invalid));
+    await assert.rejects(client.query('{ viewer { id } }'), /Expected a JSON object from Axon/);
+  }
+}
+
+verify().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
