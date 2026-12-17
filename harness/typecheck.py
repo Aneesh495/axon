@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Static syntax, type signature, and strict-mode checker for Hack (.hack) source files.
-Validates namespaces, typed parameters, return types, and class structures.
+Lightweight source checks for Hack (.hack) files.
+Checks Axon namespaces and explicit return annotations on recognized declarations.
 """
 
 import re
@@ -60,8 +60,12 @@ def main() -> int:
             errs = check_hack_file(path)
             all_errors.extend(errs)
 
+    if not files_checked:
+        print("No Hack source files found in src/ or tests/.", file=sys.stderr)
+        return 1
+
     print(
-        f"Axon Hack Typechecker: Analyzed {files_checked} Hack source files."
+        f"Axon Hack source checker: Analyzed {files_checked} Hack source files."
     )
     if all_errors:
         print(f"FAILED: Found {len(all_errors)} typecheck errors:")
@@ -69,7 +73,7 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print("SUCCESS: 100% of Hack sources passed strict static type validation.")
+    print("SUCCESS: Hack source checks passed.")
     return 0
 
 
