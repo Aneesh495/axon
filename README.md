@@ -3,7 +3,7 @@
 [![Hack Language](https://img.shields.io/badge/Language-Hack%204.x%20Strict-blue.svg)](https://hacklang.org/)
 [![Native Engine](https://img.shields.io/badge/Runtime-C%2B%2B20%20Engine-purple.svg)](runtime/)
 [![Tests](https://img.shields.io/badge/Test%20Suite-17%20Suites%20Passing-brightgreen.svg)](tests/)
-[![Typecheck](https://img.shields.io/badge/Typecheck-100%25%20Strict-success.svg)](harness/typecheck.py)
+[Hack source checks](harness/typecheck.py)
 [![Throughput](https://img.shields.io/badge/ReBAC-1.38M%20checks%2Fsec-orange.svg)](benchmarks/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -271,7 +271,7 @@ axon/
 │   └── 04_live_stream/        # Real-time change data capture & subscriptions
 ├── harness/
 │   ├── runner.py              # Test runner and TAP verification engine
-│   ├── typecheck.py           # Strict Hack static typechecker
+│   ├── typecheck.py           # Hack source checker
 │   ├── bench.py               # Quick benchmark runner
 │   └── bridge.py              # Foreign function and subprocess bridge
 ├── runtime/                   # Native C++20 High-Performance Engine
@@ -332,7 +332,7 @@ make build
 # 2. Run the complete TAP test suite
 make test
 
-# 3. Perform strict Hack static typechecking
+# 3. Check Hack namespaces and return annotations
 make typecheck
 
 # 4. Verify zero em-dash policy
@@ -422,7 +422,7 @@ run();
 The repository enforces strict quality gates:
 
 1. **TAP Test Runner (`harness/runner.py`)**: Executes 17 unit, bug regression, and integration test suites reporting Test Anything Protocol (TAP v14) output.
-2. **Strict Hack Typechecker (`harness/typecheck.py`)**: Statically scans 100% of Hack files for strict mode declarations, namespace validity, type annotations, and constructor compliance.
+2. **Hack source checker (`harness/typecheck.py`)**: Checks Axon namespaces and explicit return annotations on recognized declarations. An empty source inventory fails. This is not an HHVM typecheck.
 3. **Zero Em-Dash Linter (`scripts/check_no_em_dash.py`)**: Scans all repository files to guarantee strict zero-tolerance enforcement against em/en-dashes.
 4. **Regression Test Suites (`tests/bugs/`)**: Every fixed edge case has a dedicated regression test reproducing the original issue and asserting the fix.
 

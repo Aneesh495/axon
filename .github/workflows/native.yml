@@ -27,6 +27,10 @@ jobs:
           plan="$(make -n build)"
           grep -F 'src/lexer.cpp' <<< "$plan"
           make -j2 build
+      - name: Verify Hack source inventory and checks
+        run: |
+          python3 harness/test_typecheck.py
+          make typecheck
       - name: Run Python verification harness
         run: make test
       - name: Run Python SDK smoke tests
