@@ -61,7 +61,9 @@ class AxonClient:
                 return parsed
         except urllib.error.HTTPError as e:
             try:
-                parsed = json.loads(e.read().decode("utf-8"))
+                with e:
+                    raw = e.read()
+                parsed = json.loads(raw.decode("utf-8"))
             except (OSError, ValueError):
                 return {"error": str(e)}
             return parsed if isinstance(parsed, dict) else {"error": str(e)}
