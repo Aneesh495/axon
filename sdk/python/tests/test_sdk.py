@@ -71,11 +71,13 @@ def test_query_reports_non_object_json_responses():
 def test_query_reports_non_object_http_error_body():
     client = AxonClient()
     for body in (b"[]", b"\xff"):
-        failure = HTTPError(client.endpoint_url, 502, "Bad Gateway", None, io.BytesIO(body))
+        stream = io.BytesIO(body)
+        failure = HTTPError(client.endpoint_url, 502, "Bad Gateway", None, stream)
         with patch("axon.client.urllib.request.urlopen", side_effect=failure):
             result = client.query("{ viewer { id } }")
         assert result.data is None
         assert result.errors and "502" in result.errors[0]
+        assert stream.closed
 
 
 if __name__ == "__main__":
