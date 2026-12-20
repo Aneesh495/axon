@@ -49,6 +49,18 @@ def test_query_does_not_hide_non_graphql_http_failure():
     assert result.errors and "502" in result.errors[0]
 
 
+def test_query_keeps_http_failure_for_a_generic_json_envelope():
+    client = AxonClient()
+    for body in (b'{"message":"maintenance"}', b'{}', b'{"data":{"stale":true},"errors":[]}'):
+        stream = io.BytesIO(body)
+        failure = HTTPError(client.endpoint_url, 503, "Unavailable", None, stream)
+        with patch("axon.client.urllib.request.urlopen", side_effect=failure):
+            result = client.query("{ viewer { id } }")
+        assert result.data is None
+        assert result.errors and "503" in result.errors[0]
+        assert stream.closed
+
+
 def test_query_preserves_graphql_partial_data_and_errors():
     client = AxonClient()
     errors = [{"message": "Name is unavailable", "path": ["viewer", "name"]}]
@@ -86,6 +98,7 @@ if __name__ == "__main__":
     test_readme_graph_query()
     test_query_does_not_hide_transport_failure()
     test_query_does_not_hide_non_graphql_http_failure()
+    test_query_keeps_http_failure_for_a_generic_json_envelope()
     test_query_preserves_graphql_partial_data_and_errors()
     test_query_reports_non_object_json_responses()
     test_query_reports_non_object_http_error_body()

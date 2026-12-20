@@ -66,6 +66,11 @@ class AxonClient:
                 parsed = json.loads(raw.decode("utf-8"))
             except (OSError, ValueError):
                 return {"error": str(e)}
-            return parsed if isinstance(parsed, dict) else {"error": str(e)}
+            if isinstance(parsed, dict):
+                if isinstance(parsed.get("errors"), list) and parsed["errors"]:
+                    return parsed
+                if parsed.get("error"):
+                    return {"error": str(parsed["error"])}
+            return {"error": str(e)}
         except Exception as e:
             return {"error": str(e)}
