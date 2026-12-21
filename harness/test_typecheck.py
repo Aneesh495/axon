@@ -8,6 +8,21 @@ import unittest
 
 
 class SourceCheck(unittest.TestCase):
+    def test_annotation_must_precede_the_body_even_if_the_next_line_has_a_colon(self):
+        from typecheck import check_hack_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "Fixture.hack"
+            source.write_text(
+                "<?hh\nnamespace Axon\\Fixture;\n"
+                "function missing()\n{ // note: this is not an annotation\n}\n"
+                "function annotated()\n\n  : void {}\n",
+                encoding="utf-8",
+            )
+            errors = check_hack_file(source)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("Method 'missing' is missing", errors[0])
+
     def test_missing_sources_cannot_report_success(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

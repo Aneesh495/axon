@@ -35,10 +35,14 @@ def check_hack_file(path: Path) -> list[str]:
             # Constructors and destructors do not have return types
             if name not in ("__construct", "__destruct"):
                 if not ret_type.startswith(":"):
-                    # Check next line in case of multiline signature
-                    if idx < len(lines) and ":" in lines[idx]:
-                        pass
-                    else:
+                    # Only a colon that starts the continuation can introduce a return type.
+                    if not ret_type:
+                        for continuation in lines[idx:]:
+                            continuation = continuation.strip()
+                            if continuation and not continuation.startswith("//"):
+                                ret_type = continuation
+                                break
+                    if not ret_type.startswith(":"):
                         errors.append(
                             f"{path.name}:{idx}: Method '{name}' is missing an explicit return type annotation"
                         )
