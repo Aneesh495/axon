@@ -23,6 +23,17 @@ class SourceCheck(unittest.TestCase):
             self.assertEqual(len(errors), 1, errors)
             self.assertIn("Method 'missing' is missing", errors[0])
 
+    def test_unreadable_source_is_reported_without_traceback(self):
+        from typecheck import check_hack_file
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            invalid = root / "Invalid.hack"
+            invalid.write_bytes(b"\xff")
+            errors = check_hack_file(invalid)
+            self.assertTrue(errors)
+            self.assertIn("Invalid.hack", errors[0])
+            self.assertIn("Could not read", errors[0])
+
     def test_missing_sources_cannot_report_success(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

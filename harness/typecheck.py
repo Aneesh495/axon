@@ -11,7 +11,10 @@ from pathlib import Path
 
 def check_hack_file(path: Path) -> list[str]:
     errors = []
-    content = path.read_text(encoding="utf-8")
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return [f"{path.name}: Could not read Hack source: {exc}"]
     lines = content.splitlines()
 
     # 1. Namespace validation
