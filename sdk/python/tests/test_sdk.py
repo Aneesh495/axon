@@ -92,6 +92,16 @@ def test_query_reports_non_object_http_error_body():
         assert stream.closed
 
 
+def test_check_only_accepts_boolean_decision():
+    client = AxonClient()
+    for value in ("false", "true", 1, None, [], {}):
+        with patch.object(client, "_post", return_value={"allowed": value}):
+            result = client.check("doc", "one", "view", Subject("user", "alice"))
+            assert result.allowed is False
+    with patch.object(client, "_post", return_value={"allowed": True, "depth": 2, "trace": ["a"]}):
+        assert client.check("doc", "one", "view", Subject("user", "alice")).allowed is True
+
+
 if __name__ == "__main__":
     test_subject_formatting()
     test_client_initialization()
@@ -102,4 +112,5 @@ if __name__ == "__main__":
     test_query_preserves_graphql_partial_data_and_errors()
     test_query_reports_non_object_json_responses()
     test_query_reports_non_object_http_error_body()
+    test_check_only_accepts_boolean_decision()
     print("Python SDK tests passed.")
