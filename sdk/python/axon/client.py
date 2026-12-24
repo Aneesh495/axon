@@ -23,7 +23,7 @@ class AxonClient:
         }
         resp = self._post("/api/v1/rebac/check", payload)
         return CheckResult(
-            allowed=resp.get("allowed", False),
+            allowed=resp.get("allowed") is True,  # Wire decisions are strictly boolean.
             depth=resp.get("depth", 0),
             trace=resp.get("trace", [])
         )
